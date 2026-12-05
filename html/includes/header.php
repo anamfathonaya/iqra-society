@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth_middleware.php';
+require_once __DIR__ . '/seo_helper.php';
 
 $is_logged_in = isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true;
 
@@ -94,11 +95,27 @@ $snap_url = $is_production
     ? "https://app.midtrans.com/snap/snap.js" 
     : "https://app.sandbox.midtrans.com/snap/snap.js";
 
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$site_url = rtrim($protocol . $host, '/');
-$current_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$current_url = $site_url . ($current_path === '' ? '/' : $current_path);
+$site_url = iqra_site_url();
+$current_url = iqra_current_url();
+
+$resolved_title = trim((string) ($page_title ?? "IQRA' Society"));
+$resolved_description = trim((string) (
+    $meta_description
+    ?? $page_description
+    ?? "IQRA Society adalah wadah edukasi Islam, pembelajaran Al-Qur'an, kelas online keislaman, serta literasi buku-buku Islam bermutu."
+));
+$resolved_keywords = trim((string) ($meta_keywords ?? $page_keywords ?? ''));
+$resolved_og_type = trim((string) ($og_type ?? 'website'));
+$resolved_og_url = !empty($og_url) ? iqra_abs_url((string) $og_url) : $current_url;
+$resolved_og_image = !empty($og_image) ? iqra_abs_url((string) $og_image) : iqra_default_og_image();
+$org_schema_json = iqra_json_ld([
+    '@context' => 'https://schema.org',
+    '@type' => 'EducationalOrganization',
+    'name' => 'IQRA Society',
+    'url' => $site_url,
+    'logo' => $site_url . '/asset/img/logo_kitab.png',
+    'description' => $resolved_description,
+]);
 
 ?>
 <!DOCTYPE html>
@@ -108,28 +125,28 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Primary Meta Tags Dinamis -->
-    <title><?= htmlspecialchars($page_title ?? "IQRA' Society", ENT_QUOTES, 'UTF-8') ?></title>
-    <meta name="title" content="<?php echo $page_title; ?>">
-    <meta name="description" content="<?= htmlspecialchars($meta_description ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <?php if (!empty($meta_keywords)): ?>
-    <meta name="keywords" content="<?= htmlspecialchars($meta_keywords, ENT_QUOTES, 'UTF-8') ?>">
+    <title><?= htmlspecialchars($resolved_title, ENT_QUOTES, 'UTF-8') ?></title>
+    <meta name="title" content="<?= htmlspecialchars($resolved_title, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="description" content="<?= htmlspecialchars($resolved_description, ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($resolved_keywords !== ''): ?>
+    <meta name="keywords" content="<?= htmlspecialchars($resolved_keywords, ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?php echo htmlspecialchars($current_url); ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content="profile">
-    <meta property="og:title" content="<?= htmlspecialchars($page_title ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($meta_description ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:image" content="<?= htmlspecialchars($og_image ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:url" content="<?= htmlspecialchars($og_url ?? '', ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:type" content="<?= htmlspecialchars($resolved_og_type, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($resolved_title, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($resolved_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($resolved_og_image, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($resolved_og_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?php echo htmlspecialchars($current_url); ?>">
-    <meta name="twitter:title" content="<?= htmlspecialchars($page_title ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <meta name="twitter:description" content="<?= htmlspecialchars($meta_description ?? '', ENT_QUOTES, 'UTF-8') ?>">
-    <meta name="twitter:image" content="<?= htmlspecialchars($og_image ?? '', ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($resolved_og_url, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:title" content="<?= htmlspecialchars($resolved_title, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($resolved_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($resolved_og_image, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">
@@ -146,14 +163,8 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "EducationalOrganization",
-      "name": "IQRA Society",
-      "url": "<?php echo htmlspecialchars($site_url); ?>",
-      "logo": "<?php echo htmlspecialchars($site_url); ?>/asset/img/logo_kitab.png",
-      "description": "<?php echo htmlspecialchars($page_description); ?>"
-    }
+    <?= $org_schema_json ?>
+
     </script>
 
     <script>
@@ -280,22 +291,22 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                 </div>
                 <div class="flex flex-col font-['Zilla_Slab'] leading-tight">
                     <span class="text-lg font-bold text-emerald-900 tracking-wide uppercase leading-none">IQRA'</span>
-                    <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                    <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                 </div>
             </a>
 
             <!-- Navigasi Menu Desktop -->
             <nav class="hidden lg:flex items-center gap-5 xl:gap-7" id="desktop-nav" aria-label="Navigasi Utama">
                 <a href="/" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1 active">Beranda</a>
-                <a href="tentang-kami" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Tentang</a>
+                <a href="/tentang-kami" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Tentang</a>
                 <a href="/legalitas" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Legalitas</a>
-                <a href="#program" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Program</a>
-                <a href="#kegiatan" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kegiatan</a>
-                <a href="#buku" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Buku</a>
-                <a href="#kelas" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kelas Online</a>
-                <a href="#donasi" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Donasi</a>
-                <a href="#pengurus" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Pengurus</a>
-                <a href="#kontak" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kontak</a>
+                <a href="/#program" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Program</a>
+                <a href="/#kegiatan" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kegiatan</a>
+                <a href="/#buku" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Buku</a>
+                <a href="/#kelas" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kelas Online</a>
+                <a href="/#donasi" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Donasi</a>
+                <a href="/#pengurus" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Pengurus</a>
+                <a href="/#kontak" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kontak</a>
             </nav>
 
             <div class="hidden lg:flex items-center gap-3">
@@ -304,9 +315,9 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                     <div class="relative" x-data="{ userDropdown: false }">
                         
                         <!-- Tombol Avatar -->
-                        <button @click="userDropdown = !userDropdown" class="flex items-center focus:outline-none transition-transform hover:scale-105" aria-expanded="false" aria-haspopup="true">
+                        <button @click="userDropdown = !userDropdown" class="flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 rounded-full transition-transform hover:scale-105" aria-expanded="false" aria-haspopup="true">
                             <?php if (!empty($_SESSION['avatar']) && file_exists(__DIR__ . '/../uploads/avatars/' . $_SESSION['avatar'])): ?>
-                                <img src="../uploads/avatars/<?= htmlspecialchars($_SESSION['avatar']) ?>" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-emerald-600 shrink-0">
+                                <img src="/uploads/avatars/<?= htmlspecialchars($_SESSION['avatar']) ?>" alt="Avatar" class="w-10 h-10 rounded-full object-cover object-top border border-emerald-600 shrink-0">
                             <?php else: ?>
                                 <div class="w-10 h-10 rounded-full bg-emerald-100 border border-emerald-600 flex items-center justify-center text-emerald-700 shrink-0">
                                     <i class="fa-solid fa-user"></i>
@@ -339,12 +350,12 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                             <!-- Menu Links -->
                             <div class="py-1">
                                 <!-- Link Panel Dinamis berdasarkan logic PHP -->
-                                <a href="<?= $dashboardLink ?>" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
-                                    <i class="fa-solid fa-gauge w-4 text-center text-gray-400"></i>
+                                <a href="<?= $dashboardLink ?>" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                                    <i class="fa-solid fa-gauge w-4 text-center text-gray-500"></i>
                                     Dashboard Akun
                                 </a>
                                 
-                                <a href="logout" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition">
+                                <a href="/logout" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition">
                                     <i class="fa-solid fa-right-from-bracket w-4 text-center text-red-400"></i>
                                     Keluar / Logout
                                 </a>
@@ -353,17 +364,17 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                     </div>
                 <?php else: ?>
                     <!-- TAMPILAN DESKTOP: USER BELUM LOGIN -->
-                    <a href="login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    <a href="/login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                         Masuk
                     </a>
-                    <a href="register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
                         Daftar
                     </a>
                 <?php endif; ?>
             </div>
 
             <!-- Mobile Menu Button -->
-            <button id="menu-btn" class="lg:hidden text-gray-700 text-2xl p-2 focus:outline-none" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="mobile-menu">
+            <button id="menu-btn" class="lg:hidden text-gray-700 text-2xl p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-lg" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="mobile-menu">
                 <i id="menu-icon" class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
         </div>
@@ -375,22 +386,22 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
         <!-- Jarak antar menu diperkecil dari space-y-2 menjadi space-y-1 -->
         <div class="px-4 pt-3 pb-6 space-y-1">
             <a href="/" class="mobile-link block px-4 py-2 rounded-xl font-bold text-emerald-800 bg-emerald-50">Beranda</a>
-            <a href="tentang-kami" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Tentang</a>
+            <a href="/tentang-kami" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Tentang</a>
             <a href="/legalitas" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Legalitas</a>
-            <a href="#program" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Program</a>
-            <a href="#kegiatan" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kegiatan</a>
-            <a href="#buku" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Buku</a>
-            <a href="#kelas" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kelas Online</a>
-            <a href="#donasi" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Donasi</a>
-            <a href="#pengurus" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Pengurus</a>
-            <a href="#kontak" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kontak</a>
+            <a href="/#program" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Program</a>
+            <a href="/#kegiatan" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kegiatan</a>
+            <a href="/#buku" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Buku</a>
+            <a href="/#kelas" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kelas Online</a>
+            <a href="/#donasi" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Donasi</a>
+            <a href="/#pengurus" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Pengurus</a>
+            <a href="/#kontak" class="mobile-link block px-4 py-2 rounded-xl font-bold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/50 transition">Kontak</a>
             
             <div class="pt-3 border-t border-gray-100 space-y-2 mt-2">
                 <?php if ($is_logged_in): ?>
                     <!-- TAMPILAN MOBILE: USER SUDAH LOGIN -->
                     <div class="flex items-center gap-3 bg-emerald-800 px-4 py-3 rounded-xl mb-3 shrink-0">
                         <?php if (!empty($_SESSION['avatar']) && file_exists(__DIR__ . '/../uploads/avatars/' . $_SESSION['avatar'])): ?>
-                            <img src="../uploads/avatars/<?= htmlspecialchars($_SESSION['avatar']) ?>" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-emerald-400 shrink-0">
+                            <img src="/uploads/avatars/<?= htmlspecialchars($_SESSION['avatar']) ?>" alt="Avatar" class="w-10 h-10 rounded-full object-cover object-top border border-emerald-400 shrink-0">
                         <?php else: ?>
                             <div class="w-10 h-10 rounded-full bg-emerald-700 border border-emerald-400 flex items-center justify-center text-white shrink-0">
                                 <i class="fa-solid fa-user"></i>
@@ -411,7 +422,7 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                             <span class="truncate">Dashboard</span>
                         </a>
                         
-                        <a href="logout" class="mobile-link bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-2 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
+                        <a href="/logout" class="mobile-link bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-2 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
                             <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                             <span>Logout</span>
                         </a>
@@ -420,10 +431,10 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                 <?php else: ?>
                     <!-- TAMPILAN MOBILE: USER BELUM LOGIN -->
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="login" class="mobile-link text-center border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                        <a href="/login" class="mobile-link text-center border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                             Masuk
                         </a>
-                        <a href="register" class="mobile-link text-center bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition">
+                        <a href="/register" class="mobile-link text-center bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition">
                             Daftar
                         </a>
                     </div>

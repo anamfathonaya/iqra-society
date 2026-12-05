@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth_middleware.php';
+require_once __DIR__ . '/../includes/seo_helper.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -43,17 +44,45 @@ if ($is_preview) {
     $stmt->close();
 }
 
-$post_title = htmlspecialchars($post['title']);
+$raw_title = trim((string) ($post['title'] ?? 'Artikel'));
+$raw_description = iqra_excerpt($post['content'] ?? '', 150, 'Baca artikel ' . $raw_title . ' di IQRA Society.');
+$post_title = htmlspecialchars($raw_title, ENT_QUOTES, 'UTF-8');
+$post_description = htmlspecialchars($raw_description, ENT_QUOTES, 'UTF-8');
 
-$plain_text = strip_tags($post['content']);
-$post_description = htmlspecialchars(mb_substr(trim(preg_replace('/\s+/', ' ', $plain_text)), 0, 150)) . '...';
-
-$words = array_filter(explode(' ', strtolower(preg_replace('/[^a-zA-Z0-9\s]/', '', $post_title))));
+$words = array_filter(explode(' ', strtolower(preg_replace('/[^a-zA-Z0-9\s]/', '', $raw_title))));
 $keywords_list = array_merge(['IQRA Society', 'Artikel Islam', 'Edukasi Islam'], $words);
-$post_keywords = htmlspecialchars(implode(', ', array_unique($keywords_list)));
+$post_keywords = htmlspecialchars(implode(', ', array_unique($keywords_list)), ENT_QUOTES, 'UTF-8');
 
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-$current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+$site_url = iqra_site_url();
+$current_url = iqra_current_url(!empty($slug) ? '/post/' . rawurlencode($slug) : '/');
+$og_image_url = iqra_default_og_image();
+$article_schema_json = iqra_json_ld([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'Article',
+            'headline' => $raw_title,
+            'description' => $raw_description,
+            'image' => [$og_image_url],
+            'datePublished' => date('c', strtotime((string) $post['created_at'])),
+            'mainEntityOfPage' => $current_url,
+            'author' => [
+                [
+                    '@type' => 'Organization',
+                    'name' => 'IQRA Society',
+                    'url' => $site_url,
+                ],
+            ],
+        ],
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $site_url . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $raw_title, 'item' => $current_url],
+            ],
+        ],
+    ],
+]);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -67,21 +96,21 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
     <meta name="description" content="<?= $post_description ?>">
     <meta name="keywords" content="<?= $post_keywords ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= htmlspecialchars($current_url) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp (Dinamis) -->
     <meta property="og:type" content="article">
-    <meta property="og:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="og:description" content="<?= $post_description ?>">
-    <meta property="og:image" content="<?= $protocol . $_SERVER['HTTP_HOST'] ?>/asset/img/og-image.jpg">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter (Dinamis) -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="twitter:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="twitter:description" content="<?= $post_description ?>">
-    <meta property="twitter:image" content="<?= $protocol . $_SERVER['HTTP_HOST'] ?>/asset/img/og-image.jpg">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">
@@ -99,20 +128,8 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 
     <!-- Schema.org JSON-LD untuk Artikel (Dinamis) -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": "<?= $post_title ?>",
-      "image": [
-        "<?= $protocol . $_SERVER['HTTP_HOST'] ?>/asset/img/og-image.jpg"
-       ],
-      "datePublished": "<?= date('c', strtotime($post['created_at'])) ?>",
-      "author": [{
-          "@type": "Organization",
-          "name": "IQRA Society",
-          "url": "<?= $protocol . $_SERVER['HTTP_HOST'] ?>"
-        }]
-    }
+    <?= $article_schema_json ?>
+
     </script>
 
     <script>
@@ -164,13 +181,13 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                 </div>
                 <div class="flex flex-col font-['Zilla_Slab'] leading-tight">
                     <span class="text-lg font-bold text-emerald-900 tracking-wide uppercase leading-none">IQRA'</span>
-                    <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                    <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                 </div>
             </a>
 
             <nav class="hidden lg:flex items-center gap-7" id="desktop-nav" aria-label="Navigasi Utama">
                 <a href="/" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Beranda</a>
-                <a href="/#tentang" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Tentang</a>
+                <a href="/tentang-kami" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Tentang</a>
                 <a href="/#program" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Program</a>
                 <a href="/#kegiatan" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Kegiatan</a>
                 <a href="/#buku" class="nav-link relative inline-block text-sm font-bold text-gray-700 hover:text-emerald-700 transition py-1">Buku</a>
@@ -183,14 +200,14 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
+                    <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
                         <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                     </a>
                 <?php else: ?>
-                    <a href="login.php" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    <a href="/login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                         Masuk
                     </a>
-                    <a href="register.php" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
                         Daftar
                     </a>
                 <?php endif; ?>
@@ -206,7 +223,7 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
     <nav id="mobile-menu" class="hidden lg:hidden bg-white border-b border-gray-100 shadow-xl transition-all duration-300 ease-in-out">
         <div class="px-4 pt-3 pb-6 space-y-2">
             <a href="/" class="mobile-link block px-4 py-2.5 rounded-xl font-bold text-gray-700 hover:bg-emerald-50 transition">Beranda</a>
-            <a href="/#tentang" class="mobile-link block px-4 py-2.5 rounded-xl font-bold text-gray-700 hover:bg-emerald-50 transition">Tentang</a>
+            <a href="/tentang-kami" class="mobile-link block px-4 py-2.5 rounded-xl font-bold text-gray-700 hover:bg-emerald-50 transition">Tentang</a>
             <a href="/#program" class="mobile-link block px-4 py-2.5 rounded-xl font-bold text-gray-700 hover:bg-emerald-50 transition">Program</a>
             <div class="pt-3 border-t border-gray-100 space-y-2">
                 <?php if ($is_logged_in): ?>
@@ -214,13 +231,13 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
+                    <a href="/logout" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </a>
                 <?php else: ?>
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="login.php" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
-                        <a href="register.php" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
+                        <a href="/login" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
+                        <a href="/register" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
                     </div>
                 <?php endif; ?>
             </div>

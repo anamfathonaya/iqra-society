@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth_middleware.php';
+require_once __DIR__ . '/../includes/seo_helper.php';
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $is_logged_in = isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true;
 $username = $_SESSION['fullname'] ?? $_SESSION['username'] ?? 'User';
@@ -29,6 +30,47 @@ if ($is_logged_in && !empty($_SESSION['user_id'])) {
 $rekomendasi = [];
 $rs = $conn->prepare("SELECT id, title, slug, cover, price FROM section_buku WHERE status='approved' AND id != ? ORDER BY id DESC LIMIT 3");
 $rs->bind_param("i", $buku['id']); $rs->execute(); $rekomendasi = $rs->get_result()->fetch_all(MYSQLI_ASSOC); $rs->close();
+
+$post_title = trim((string) ($buku['title'] ?? 'Detail Buku'));
+$raw_desc = (!$buku_url && !empty($buku['link_description'])) ? (string) $buku['link_description'] : '';
+$post_description = iqra_excerpt($raw_desc, 155, 'Koleksi buku ' . $post_title . ' di IQRA Society.');
+$post_keywords = 'Buku Islam, Ebook Islam, ' . $post_title . ', IQRA Society';
+$site_url = iqra_site_url();
+$current_url = iqra_current_url('/buku/' . rawurlencode((string) ($buku['slug'] ?? '')));
+$og_image_url = $cover_url !== '' ? iqra_abs_url($cover_url) : iqra_default_og_image();
+$book_schema_json = iqra_json_ld([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'Book',
+            'name' => $post_title,
+            'description' => $post_description,
+            'url' => $current_url,
+            'image' => $og_image_url,
+            'bookFormat' => 'https://schema.org/EBook',
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => (string) (float) ($buku['price'] ?? 0),
+                'priceCurrency' => 'IDR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => $current_url,
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'IQRA Society',
+                'url' => $site_url,
+            ],
+        ],
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $site_url . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Buku', 'item' => $site_url . '/buku'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $post_title, 'item' => $current_url],
+            ],
+        ],
+    ],
+]);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -37,33 +79,32 @@ $rs->bind_param("i", $buku['id']); $rs->execute(); $rekomendasi = $rs->get_resul
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Primary Meta Tags -->
-    <title><?= htmlspecialchars($buku["title"] ?? "Detail Buku") ?> - IQRA Society</title>
-    <meta name="title" content="<?= $post_title ?> - IQRA Society">
-    <meta name="description" content="<?= $post_description ?>">
-    <meta name="keywords" content="<?= $post_keywords ?>">
+    <title><?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society</title>
+    <meta name="title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta name="description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="keywords" content="<?= htmlspecialchars($post_keywords, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= htmlspecialchars($current_url) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="<?= htmlspecialchars($current_url) ?>">
-    <meta property="og:title" content="<?= $post_title ?> - IQRA Society">
-    <meta property="og:description" content="<?= $post_description ?>">
-    <meta property="og:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="og:type" content="book">
+    <meta property="og:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta property="og:description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= htmlspecialchars($current_url) ?>">
-    <meta property="twitter:title" content="<?= $post_title ?> - IQRA Society">
-    <meta property="twitter:description" content="<?= $post_description ?>">
-    <meta property="twitter:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="twitter:title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta property="twitter:description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/asset/img/favicon.png">
 
     <!-- CSS & Fonts -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -72,17 +113,8 @@ $rs->bind_param("i", $buku['id']); $rs->execute(); $rekomendasi = $rs->get_resul
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
-      "name": "<?= $post_title ?>",
-      "description": "<?= $post_description ?>",
-      "provider": {
-        "@type": "Organization",
-        "name": "IQRA Society",
-        "url": "<?= $protocol . $_SERVER['HTTP_HOST'] ?>"
-      }
-    }
+    <?= $book_schema_json ?>
+
     </script>
 
     <script>
@@ -136,7 +168,7 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
                 </div>
                 <div class="flex flex-col font-zilla leading-tight">
                     <span class="text-lg font-bold text-emerald-900 tracking-wide uppercase leading-none">IQRA'</span>
-                    <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                    <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                 </div>
             </a>
 
@@ -156,14 +188,14 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
+                    <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
                         <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                     </a>
                 <?php else: ?>
-                    <a href="login.php" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    <a href="/login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                         Masuk
                     </a>
-                    <a href="register.php" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
                         Daftar
                     </a>
                 <?php endif; ?>
@@ -191,13 +223,13 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
+                    <a href="/logout" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </a>
                 <?php else: ?>
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="login.php" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
-                        <a href="register.php" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
+                        <a href="/login" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
+                        <a href="/register" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -261,7 +293,7 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
                 <i class="fa-solid fa-cart-shopping"></i> Beli Sekarang
             </button>
             <?php else: ?>
-            <a href="/login.php" class="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-4 rounded-xl transition">
+            <a href="/login" class="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-4 rounded-xl transition">
                 <i class="fa-solid fa-right-to-bracket"></i> Login untuk Membeli
             </a>
             <?php endif; ?>
@@ -276,7 +308,7 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
 <?php foreach ($rekomendasi as $item): ?>
 <a href="/buku/<?= urlencode($item['slug']) ?>" class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col group">
 <div class="relative h-48 bg-gray-100 overflow-hidden flex items-center justify-center p-4">
-<?php if(!empty($item['cover'])): ?><img src="/uploads/buku/<?= htmlspecialchars($item['cover']) ?>" class="h-full object-contain group-hover:scale-105 transition duration-500"><?php else: ?><i class="fa-solid fa-book text-5xl text-gray-300"></i><?php endif; ?>
+<?php if(!empty($item['cover'])): ?><img src="/uploads/buku/<?= htmlspecialchars($item['cover']) ?>" alt="Cover <?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?>" class="h-full object-contain group-hover:scale-105 transition duration-500"><?php else: ?><i class="fa-solid fa-book text-5xl text-gray-300"></i><?php endif; ?>
 <div class="absolute top-3 left-3 bg-white/95 px-3 py-1.5 rounded-xl shadow-sm text-xs font-bold text-emerald-800"><i class="fa-solid fa-tag"></i> <?= $item['price'] == 0 ? 'GRATIS' : 'Rp ' . number_format($item['price'], 0, ',', '.') ?></div>
 </div><div class="p-6"><h3 class="text-lg font-bold font-zilla text-gray-900 group-hover:text-emerald-700 transition line-clamp-2"><?= htmlspecialchars($item['title']) ?></h3></div>
 </a>
@@ -298,7 +330,7 @@ $__snap = (strpos($__ck, 'SB-Mid-client') === 0) ? 'https://app.sandbox.midtrans
                     </div>
                     <div class="flex flex-col font-zilla leading-tight">
                         <span class="text-xl font-bold text-white tracking-wide uppercase leading-none">IQRA'</span>
-                        <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                        <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                     </div>
                 </a>
                 <p class="text-xs text-emerald-100/80 leading-relaxed max-w-sm mb-6">

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth_middleware.php';
+require_once __DIR__ . '/../includes/seo_helper.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -167,18 +168,40 @@ if ($stmt_rek) {
     $stmt_rek->close();
 }
 
-$post_title = htmlspecialchars($kelas['title'] ?? 'Kelas Online');
-$plain_text = strip_tags($kelas['content'] ?? '');
-$post_description = htmlspecialchars(mb_substr(trim(preg_replace('/\s+/', ' ', $plain_text)), 0, 150)) . '...';
-
-if (empty($post_description) || $post_description === '...') {
-    $post_description = 'Ikuti kelas ' . $post_title . ' bersama IQRA Society.';
-}
-
+$raw_title = trim((string) ($kelas['title'] ?? 'Kelas Online'));
+$raw_description = iqra_excerpt($kelas['content'] ?? '', 150, 'Ikuti kelas ' . $raw_title . ' bersama IQRA Society.');
+$post_title = htmlspecialchars($raw_title, ENT_QUOTES, 'UTF-8');
+$post_description = htmlspecialchars($raw_description, ENT_QUOTES, 'UTF-8');
 $post_keywords = "Kelas Online, " . $post_title . ", IQRA Society, Edukasi Islam";
 
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-$current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+$site_url = iqra_site_url();
+$current_url = iqra_current_url('/kelas/' . rawurlencode((string) ($kelas['slug'] ?? (int) ($kelas['id'] ?? 0))));
+$og_image_url = !empty($kelas['preview_image']) ? iqra_abs_url((string) $kelas['preview_image']) : iqra_default_og_image();
+$course_schema_json = iqra_json_ld([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'Course',
+            'name' => $raw_title,
+            'description' => $raw_description,
+            'url' => $current_url,
+            'image' => $og_image_url,
+            'provider' => [
+                '@type' => 'Organization',
+                'name' => 'IQRA Society',
+                'url' => $site_url,
+            ],
+        ],
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $site_url . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Kelas Online', 'item' => $site_url . '/kelas'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $raw_title, 'item' => $current_url],
+            ],
+        ],
+    ],
+]);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -192,28 +215,27 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
     <meta name="description" content="<?= $post_description ?>">
     <meta name="keywords" content="<?= $post_keywords ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= htmlspecialchars($current_url) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="article">
-    <meta property="og:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="og:description" content="<?= $post_description ?>">
-    <meta property="og:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="twitter:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="twitter:description" content="<?= $post_description ?>">
-    <meta property="twitter:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/asset/img/favicon.png">
 
     <!-- CSS & Fonts -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -222,17 +244,8 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
-      "name": "<?= $post_title ?>",
-      "description": "<?= $post_description ?>",
-      "provider": {
-        "@type": "Organization",
-        "name": "IQRA Society",
-        "url": "<?= $protocol . $_SERVER['HTTP_HOST'] ?>"
-      }
-    }
+    <?= $course_schema_json ?>
+
     </script>
 
     <script>
@@ -279,7 +292,7 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                 </div>
                 <div class="flex flex-col font-zilla leading-tight">
                     <span class="text-lg font-bold text-emerald-900 tracking-wide uppercase leading-none">IQRA'</span>
-                    <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                    <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                 </div>
             </a>
 
@@ -299,14 +312,14 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
+                    <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
                         <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                     </a>
                 <?php else: ?>
-                    <a href="login.php" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    <a href="/login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                         Masuk
                     </a>
-                    <a href="register.php" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
                         Daftar
                     </a>
                 <?php endif; ?>
@@ -334,13 +347,13 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
+                    <a href="/logout" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </a>
                 <?php else: ?>
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="login.php" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
-                        <a href="register.php" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
+                        <a href="/login" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
+                        <a href="/register" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -580,16 +593,16 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                 <?php else: ?>
                 <?php if ($kelas['price'] > 0): ?>
                     <?php if ($is_logged_in): ?>
-                    <button onclick="beliItem('kelas', <?= (int)$kelas['id'] ?>)" class="flex w-full items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm py-4 rounded-xl transition shadow-md hover:shadow-lg mb-3">
+                    <button onclick="beliItem('kelas', <?= (int)$kelas['id'] ?>)" class="flex w-full items-center justify-center gap-2 bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm py-4 rounded-xl transition shadow-md hover:shadow-lg mb-3">
                         <i class="fa-solid fa-credit-card"></i> Bayar Rp <?= number_format($kelas['price'], 0, ',', '.') ?>
                     </button>
                     <?php else: ?>
-                    <a href="/login.php" class="flex w-full items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-4 rounded-xl transition mb-3">
+                    <a href="/login" class="flex w-full items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-4 rounded-xl transition mb-3">
                         <i class="fa-solid fa-right-to-bracket"></i> Login untuk Membayar
                     </a>
                     <?php endif; ?>
                 <?php endif; ?>
-                <form action="daftar_kelas.php" method="POST">
+                <form action="/daftar_kelas.php" method="POST">
                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                     <input type="hidden" name="kelas_id" value="<?= (int)$kelas['id'] ?>">
                     <button type="submit" class="flex w-full items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-4 rounded-xl transition shadow-md hover:shadow-lg">
@@ -605,7 +618,7 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                 
                 <div class="relative w-24 h-24 mx-auto mb-4">
                     <?php if (!empty($kelas['instructor_avatar'])): ?>
-                        <img src="../uploads/avatars/<?= htmlspecialchars($kelas['instructor_avatar']) ?>" alt="<?= htmlspecialchars($kelas['instructor_name']) ?>" class="w-full h-full rounded-full object-cover border-4 border-emerald-50 shadow-md">
+                        <img src="/uploads/avatars/<?= htmlspecialchars($kelas['instructor_avatar']) ?>" alt="<?= htmlspecialchars($kelas['instructor_name']) ?>" class="w-full h-full rounded-full object-cover object-top border-4 border-emerald-50 shadow-md">
                     <?php else: ?>
                         <div class="w-full h-full rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-3xl border-4 border-emerald-50 shadow-md">
                             <?= strtoupper(substr($kelas['instructor_name'] ?? 'P', 0, 1)) ?>
@@ -649,12 +662,12 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <?php foreach ($rekomendasi_kelas as $item): ?>
-                <?php $url_link = !empty($item['slug']) ? "" . urlencode($item['slug']) : "" . (int)$item['id']; ?>
+                <?php $url_link = !empty($item['slug']) ? "/kelas/" . urlencode($item['slug']) : "/kelas/" . (int)$item['id']; ?>
                 
                 <a href="<?= $url_link ?>" class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col group">
                     <div class="relative h-48 bg-gray-200 overflow-hidden">
                         <?php if(!empty($item['preview_image'])): ?>
-                            <img src="<?= htmlspecialchars($item['preview_image']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <img src="<?= htmlspecialchars($item['preview_image']) ?>" alt="<?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <?php else: ?>
                             <div class="w-full h-full flex items-center justify-center bg-emerald-900 text-white/20">
                                 <i class="fa-solid fa-book-open-reader text-6xl"></i>
@@ -677,7 +690,7 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                         
                         <div class="flex items-center gap-3 pt-4 border-t border-gray-100 mt-auto">
                             <?php if (!empty($item['instructor_avatar'])): ?>
-                                <img src="../uploads/avatars/<?= htmlspecialchars($item['instructor_avatar']) ?>" alt="Tutor" class="w-8 h-8 rounded-full object-cover">
+                                <img src="/uploads/avatars/<?= htmlspecialchars($item['instructor_avatar']) ?>" alt="<?= htmlspecialchars($item['instructor_name'] ?? 'Tutor', ENT_QUOTES, 'UTF-8') ?>" class="w-8 h-8 rounded-full object-cover object-top">
                             <?php else: ?>
                                 <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">
                                     <?= strtoupper(substr($item['instructor_name'] ?? 'T', 0, 1)) ?>
@@ -709,16 +722,16 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
             </a>
         <?php elseif ($kelas['price'] > 0): ?>
             <?php if ($is_logged_in): ?>
-            <button onclick="beliItem('kelas', <?= (int)$kelas['id'] ?>)" class="flex-1 w-full inline-flex items-center justify-center gap-2 bg-amber-500 active:bg-amber-600 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md transition">
+            <button onclick="beliItem('kelas', <?= (int)$kelas['id'] ?>)" class="flex-1 w-full inline-flex items-center justify-center gap-2 bg-amber-700 hover:bg-amber-800 active:bg-amber-800 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md transition">
                 <i class="fa-solid fa-credit-card"></i> Bayar Rp <?= number_format($kelas['price'], 0, ',', '.') ?>
             </button>
             <?php else: ?>
-            <a href="/login.php" class="flex-1 w-full inline-flex items-center justify-center gap-2 bg-gray-100 active:bg-gray-200 text-gray-700 font-bold text-sm py-3.5 px-4 rounded-xl transition">
+            <a href="/login" class="flex-1 w-full inline-flex items-center justify-center gap-2 bg-gray-100 active:bg-gray-200 text-gray-700 font-bold text-sm py-3.5 px-4 rounded-xl transition">
                 <i class="fa-solid fa-right-to-bracket"></i> Login untuk Membayar
             </a>
             <?php endif; ?>
         <?php else: ?>
-        <form action="daftar_kelas.php" method="POST" class="flex-1 w-full">
+        <form action="/daftar_kelas.php" method="POST" class="flex-1 w-full">
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
             <input type="hidden" name="kelas_id" value="<?= (int)$kelas['id'] ?>">
             <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md transition">
@@ -745,7 +758,7 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
                     </div>
                     <div class="flex flex-col font-zilla leading-tight">
                         <span class="text-xl font-bold text-white tracking-wide uppercase leading-none">IQRA'</span>
-                        <span class="text-base font-semibold text-lime-500 tracking-normal leading-none mt-0.5">Society</span>
+                        <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>
                     </div>
                 </a>
                 <p class="text-xs text-emerald-100/80 leading-relaxed max-w-sm mb-6">

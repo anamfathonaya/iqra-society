@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth_middleware.php';
+require_once __DIR__ . '/../includes/seo_helper.php';
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $is_logged_in = isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true;
 $username = $_SESSION['fullname'] ?? $_SESSION['username'] ?? 'User';
@@ -18,6 +19,48 @@ $img_url = !empty($kegiatan['image']) ? '/uploads/kegiatan/' . $kegiatan['image'
 $rekomendasi = [];
 $rs = $conn->prepare("SELECT id, title, slug, image, category FROM section_kegiatan WHERE status='approved' AND id != ? ORDER BY id DESC LIMIT 3");
 $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_result()->fetch_all(MYSQLI_ASSOC); $rs->close();
+
+$post_title = trim((string) ($kegiatan['title'] ?? 'Detail Kegiatan'));
+$post_description = iqra_excerpt($kegiatan['rencana_kegiatan'] ?? '', 155, 'Ikuti kegiatan ' . $post_title . ' bersama IQRA Society.');
+$post_keywords = 'Kegiatan Islam, Kajian, ' . $post_title . ', IQRA Society';
+$site_url = iqra_site_url();
+$current_url = iqra_current_url('/kegiatan/' . rawurlencode((string) ($kegiatan['slug'] ?? '')));
+$og_image_url = $img_url !== '' ? iqra_abs_url($img_url) : iqra_default_og_image();
+$event_schema = [
+    '@type' => 'Event',
+    'name' => $post_title,
+    'description' => $post_description,
+    'url' => $current_url,
+    'image' => $og_image_url,
+    'organizer' => [
+        '@type' => 'Organization',
+        'name' => 'IQRA Society',
+        'url' => $site_url,
+    ],
+];
+if (!empty($kegiatan['event_date'])) {
+    $event_schema['startDate'] = (string) $kegiatan['event_date'];
+}
+if (!empty($kegiatan['location'])) {
+    $event_schema['location'] = [
+        '@type' => 'Place',
+        'name' => (string) $kegiatan['location'],
+    ];
+}
+$event_schema_json = iqra_json_ld([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        $event_schema,
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $site_url . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Kegiatan', 'item' => $site_url . '/kegiatan'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $post_title, 'item' => $current_url],
+            ],
+        ],
+    ],
+]);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -26,33 +69,32 @@ $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_r
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Primary Meta Tags -->
-    <title><?= htmlspecialchars($kegiatan["title"] ?? "Detail Kegiatan") ?> - IQRA Society</title>
-    <meta name="title" content="<?= $post_title ?> - IQRA Society">
-    <meta name="description" content="<?= $post_description ?>">
-    <meta name="keywords" content="<?= $post_keywords ?>">
+    <title><?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society</title>
+    <meta name="title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta name="description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="keywords" content="<?= htmlspecialchars($post_keywords, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= htmlspecialchars($current_url) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="article">
-    <meta property="og:url" content="<?= htmlspecialchars($current_url) ?>">
-    <meta property="og:title" content="<?= $post_title ?> - IQRA Society">
-    <meta property="og:description" content="<?= $post_description ?>">
-    <meta property="og:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta property="og:description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= htmlspecialchars($current_url) ?>">
-    <meta property="twitter:title" content="<?= $post_title ?> - IQRA Society">
-    <meta property="twitter:description" content="<?= $post_description ?>">
-    <meta property="twitter:image" content="<?= !empty($kelas['preview_image']) ? htmlspecialchars($kelas['preview_image']) : $protocol . $_SERVER['HTTP_HOST'] . '/asset/img/og-image.jpg' ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="twitter:title" content="<?= htmlspecialchars($post_title, ENT_QUOTES, 'UTF-8') ?> - IQRA Society">
+    <meta property="twitter:description" content="<?= htmlspecialchars($post_description, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/asset/img/favicon.png">
 
     <!-- CSS & Fonts -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -61,17 +103,8 @@ $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_r
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
-      "name": "<?= $post_title ?>",
-      "description": "<?= $post_description ?>",
-      "provider": {
-        "@type": "Organization",
-        "name": "IQRA Society",
-        "url": "<?= $protocol . $_SERVER['HTTP_HOST'] ?>"
-      }
-    }
+    <?= $event_schema_json ?>
+
     </script>
 
     <script>
@@ -138,14 +171,14 @@ $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_r
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
+                    <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition flex items-center gap-1.5" title="Logout">
                         <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                     </a>
                 <?php else: ?>
-                    <a href="login.php" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    <a href="/login" class="border border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl transition">
                         Masuk
                     </a>
-                    <a href="register.php" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/register" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
                         Daftar
                     </a>
                 <?php endif; ?>
@@ -173,13 +206,13 @@ $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_r
                         <i class="fa-solid fa-user-circle text-base text-emerald-700" aria-hidden="true"></i>
                         <span>Halo, <?php echo htmlspecialchars($username); ?></span>
                     </div>
-                    <a href="logout.php" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
+                    <a href="/logout" class="mobile-link w-full bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </a>
                 <?php else: ?>
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="login.php" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
-                        <a href="register.php" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
+                        <a href="/login" class="mobile-link text-center border border-emerald-800 text-emerald-800 font-bold text-xs px-4 py-3 rounded-xl">Masuk</a>
+                        <a href="/register" class="mobile-link text-center bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl">Daftar</a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -251,7 +284,7 @@ $rs->bind_param("i", $kegiatan['id']); $rs->execute(); $rekomendasi = $rs->get_r
 <?php foreach ($rekomendasi as $item): ?>
 <a href="/kegiatan/<?= urlencode($item['slug']) ?>" class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col group">
 <div class="relative h-48 bg-gray-200 overflow-hidden">
-<?php if(!empty($item['image'])): ?><img src="/uploads/kegiatan/<?= htmlspecialchars($item['image']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php else: ?><div class="w-full h-full flex items-center justify-center bg-blue-900 text-white/20"><i class="fa-solid fa-calendar-days text-6xl"></i></div><?php endif; ?>
+<?php if(!empty($item['image'])): ?><img src="/uploads/kegiatan/<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php else: ?><div class="w-full h-full flex items-center justify-center bg-blue-900 text-white/20"><i class="fa-solid fa-calendar-days text-6xl"></i></div><?php endif; ?>
 </div><div class="p-6">
 <span class="text-xs font-bold text-blue-600"><?= htmlspecialchars($item['category'] ?? '') ?></span>
 <h3 class="text-lg font-bold font-zilla text-gray-900 group-hover:text-emerald-700 transition line-clamp-2 mt-1"><?= htmlspecialchars($item['title']) ?></h3>

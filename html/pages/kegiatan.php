@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth_middleware.php';
+require_once __DIR__ . '/../includes/seo_helper.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -38,8 +39,9 @@ $post_title = "Aktivitas & Kegiatan";
 $post_description = "Ikuti dan ikuti berbagai aktivitas, seminar, kajian, serta kegiatan sosial yang diselenggarakan oleh IQRA Society untuk membangun masyarakat berilmu.";
 $post_keywords = "Kegiatan Islam, Kajian, Seminar Islam, Aktivitas IQRA Society, Agenda IQRA";
 
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-$current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+$site_url = iqra_site_url();
+$current_url = iqra_current_url('/kegiatan');
+$og_image_url = iqra_default_og_image();
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -53,21 +55,21 @@ $current_url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
     <meta name="description" content="<?= $post_description ?>">
     <meta name="keywords" content="<?= $post_keywords ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= htmlspecialchars($current_url) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="og:description" content="<?= $post_description ?>">
-    <meta property="og:image" content="<?= $protocol . $_SERVER['HTTP_HOST'] ?>/asset/img/og-image.jpg">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= htmlspecialchars($current_url) ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($current_url, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="twitter:title" content="<?= $post_title ?> - IQRA Society">
     <meta property="twitter:description" content="<?= $post_description ?>">
-    <meta property="twitter:image" content="<?= $protocol . $_SERVER['HTTP_HOST'] ?>/asset/img/og-image.jpg">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image_url, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/asset/img/favicon.png">

@@ -3,6 +3,12 @@ $page_title       = "Syarat & Ketentuan - IQRA Society";
 $page_description = "Syarat & Ketentuan penggunaan platform IQRA Society (iqrasociety.id) yang dikelola Yayasan Granada Madani Peduli: akun dan peran pengguna, pembelian kelas dan buku, donasi, bagi hasil dan penarikan saldo pengajar, pengembalian dana, dan penyelesaian sengketa.";
 $page_keywords    = "Syarat dan Ketentuan, IQRA Society, Ketentuan Layanan";
 
+$active_nav       = 'tentang';
+$layout_config    = [
+    'active_nav' => 'tentang',
+    'body_class' => 'bg-gray-50 text-gray-800 antialiased w-full flex flex-col min-h-screen',
+];
+
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -21,8 +27,8 @@ require_once __DIR__ . '/../includes/header.php';
     .legal-doc strong { color: #111827; }
 </style>
 
-<main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <article class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-10 legal-doc">
+<main id="main-content" class="w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow">
+    <article class="min-w-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-10 legal-doc">
         <p class="text-xs font-semibold tracking-widest text-emerald-700 uppercase" style="margin-bottom:0.25rem;">IQRA Society &mdash; iqrasociety.id</p>
         <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Syarat &amp; Ketentuan</h1>
         <p class="text-sm text-gray-500" style="margin-bottom:1.5rem;">

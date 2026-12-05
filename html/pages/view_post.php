@@ -78,7 +78,8 @@ $article_schema_json = iqra_json_ld([
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $site_url . '/'],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $raw_title, 'item' => $current_url],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Artikel', 'item' => $site_url . '/artikel'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $raw_title, 'item' => $current_url],
             ],
         ],
     ],
@@ -109,7 +110,7 @@ $layout_config = [
     'schema_json'   => $article_schema_json,
     'typography'    => true,
     'use_quill_css' => true,
-    'active_nav'    => '',
+    'active_nav'    => 'pustaka',
     'extra_head'    => $extra_head,
     'body_class'    => 'bg-white text-gray-800 antialiased w-full flex flex-col min-h-screen',
 ];
@@ -124,7 +125,9 @@ require_once __DIR__ . '/../includes/layout/navbar.php';
             <nav class="flex justify-center text-xs text-emerald-700 font-semibold mb-6" aria-label="Breadcrumb">
                 <a href="/" class="hover:text-emerald-900">Beranda</a>
                 <span class="mx-2 text-gray-300" aria-hidden="true">/</span>
-                <span class="text-gray-600">Artikel</span>
+                <a href="/artikel" class="hover:text-emerald-900">Artikel</a>
+                <span class="mx-2 text-gray-300" aria-hidden="true">/</span>
+                <span class="text-gray-600 truncate max-w-[200px] sm:max-w-xs inline-block"><?= $post_title ?></span>
             </nav>
 
             <h1 class="text-3xl md:text-4xl font-extrabold font-zilla text-gray-900 mb-4">

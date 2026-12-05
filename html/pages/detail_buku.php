@@ -126,7 +126,7 @@ $layout_config = [
     'schema_json'  => $book_schema_json,
     'typography'   => true,
     'use_midtrans' => true,
-    'active_nav'   => 'buku',
+    'active_nav'   => 'pustaka',
     'extra_head'   => $extra_head,
     'body_class'   => 'bg-gray-50 text-gray-800 antialiased w-full flex flex-col min-h-screen',
 ];

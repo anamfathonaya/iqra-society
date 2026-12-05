@@ -1,7 +1,7 @@
 <?php
 /**
  * Shared sticky Header & Mobile Drawer untuk halaman publik IQRA' Society.
- * Konsolidasi 6 menu utama: Beranda, Kelas, Buku, Kegiatan, Donasi, Tentang (dropdown ringkas).
+ * Konsolidasi 6 menu utama: Beranda, Kelas, Pustaka (dropdown ringkas), Kegiatan, Donasi, Tentang (dropdown ringkas).
  */
 $cfg = (isset($layout_config) && is_array($layout_config)) ? $layout_config : [];
 
@@ -21,6 +21,9 @@ if (in_array($role, ['super_administrator', 'administrator', 'admin'], true)) {
 }
 
 $resolved_active_nav = trim((string) ($cfg['active_nav'] ?? $active_nav ?? ''));
+if ($resolved_active_nav === 'buku') {
+    $resolved_active_nav = 'pustaka';
+}
 if ($resolved_active_nav === '') {
     $req_path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
     $req_path = $req_path !== '/' ? rtrim($req_path, '/') : '/';
@@ -28,8 +31,15 @@ if ($resolved_active_nav === '') {
         $resolved_active_nav = 'beranda';
     } elseif ($req_path === '/kelas' || str_starts_with($req_path, '/kelas/')) {
         $resolved_active_nav = 'kelas';
-    } elseif ($req_path === '/buku' || str_starts_with($req_path, '/buku/')) {
-        $resolved_active_nav = 'buku';
+    } elseif (
+        $req_path === '/buku'
+        || str_starts_with($req_path, '/buku/')
+        || $req_path === '/artikel'
+        || str_starts_with($req_path, '/post/')
+        || $req_path === '/unduhan'
+        || $req_path === '/kitab-rujukan'
+    ) {
+        $resolved_active_nav = 'pustaka';
     } elseif ($req_path === '/kegiatan' || str_starts_with($req_path, '/kegiatan/')) {
         $resolved_active_nav = 'kegiatan';
     } elseif (in_array($req_path, ['/tentang-kami', '/legalitas', '/kebijakan-privasi', '/syarat-ketentuan'], true)) {
@@ -46,6 +56,13 @@ $mobile_nav_cls = static function (string $key, string $active): string {
     $base = 'mobile-link min-h-[44px] flex items-center px-4 py-2.5 rounded-xl font-bold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ';
     return $base . ($key === $active ? 'text-emerald-800 bg-emerald-50' : 'text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/60');
 };
+
+$pustaka_subitems = [
+    ['label' => 'Buku',          'href' => '/buku',          'icon' => 'fa-book'],
+    ['label' => 'Artikel',       'href' => '/artikel',       'icon' => 'fa-newspaper'],
+    ['label' => 'Unduhan',       'href' => '/unduhan',       'icon' => 'fa-file-arrow-down'],
+    ['label' => 'Kitab Rujukan', 'href' => '/kitab-rujukan', 'icon' => 'fa-book-quran'],
+];
 
 $tentang_subitems = [
     ['label' => 'Profil',    'href' => '/tentang-kami', 'icon' => 'fa-building-columns'],
@@ -79,7 +96,48 @@ $has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../upload
             <nav class="hidden lg:flex items-center gap-6 xl:gap-8" id="desktop-nav" aria-label="Navigasi Utama">
                 <a href="/" class="<?= $desktop_nav_cls('beranda', $resolved_active_nav) ?>">Beranda</a>
                 <a href="/kelas" class="<?= $desktop_nav_cls('kelas', $resolved_active_nav) ?>">Kelas</a>
-                <a href="/buku" class="<?= $desktop_nav_cls('buku', $resolved_active_nav) ?>">Buku</a>
+
+                <div class="relative"
+                     x-data="{ open: false }"
+                     @mouseenter="open = true"
+                     @mouseleave="open = false"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                    <button id="pustaka-menu-btn"
+                            type="button"
+                            @click="open = !open"
+                            :aria-expanded="open.toString()"
+                            aria-controls="pustaka-dropdown"
+                            aria-haspopup="true"
+                            class="<?= $desktop_nav_cls('pustaka', $resolved_active_nav) ?> gap-1.5">
+                        <span>Pustaka</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" :class="open ? 'rotate-180' : ''" aria-hidden="true"></i>
+                    </button>
+
+                    <div id="pustaka-dropdown"
+                         x-show="open"
+                         x-cloak
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 translate-y-1"
+                         x-transition:enter-end="opacity-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 translate-y-1"
+                         class="absolute left-0 top-full pt-2 z-50">
+                        <div class="w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5" role="menu" aria-labelledby="pustaka-menu-btn">
+                            <?php foreach ($pustaka_subitems as $sub): ?>
+                            <a href="<?= htmlspecialchars($sub['href'], ENT_QUOTES, 'UTF-8') ?>"
+                               @click="open = false"
+                               role="menuitem"
+                               class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition focus-visible:outline-none focus-visible:bg-emerald-50 focus-visible:text-emerald-800">
+                                <i class="fa-solid <?= htmlspecialchars($sub['icon'], ENT_QUOTES, 'UTF-8') ?> w-4 text-center text-emerald-700 text-xs" aria-hidden="true"></i>
+                                <span><?= htmlspecialchars($sub['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+
                 <a href="/kegiatan" class="<?= $desktop_nav_cls('kegiatan', $resolved_active_nav) ?>">Kegiatan</a>
                 <a href="/#donasi" class="<?= $desktop_nav_cls('donasi', $resolved_active_nav) ?>">Donasi</a>
 
@@ -207,7 +265,28 @@ $has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../upload
         <div class="px-4 pt-3 pb-6 space-y-1">
             <a href="/" class="<?= $mobile_nav_cls('beranda', $resolved_active_nav) ?>">Beranda</a>
             <a href="/kelas" class="<?= $mobile_nav_cls('kelas', $resolved_active_nav) ?>">Kelas</a>
-            <a href="/buku" class="<?= $mobile_nav_cls('buku', $resolved_active_nav) ?>">Buku</a>
+
+            <!-- Accordion Pustaka -->
+            <div x-data="{ pustakaOpen: <?= $resolved_active_nav === 'pustaka' ? 'true' : 'false' ?> }">
+                <button type="button"
+                        @click="pustakaOpen = !pustakaOpen"
+                        :aria-expanded="pustakaOpen.toString()"
+                        aria-controls="mobile-pustaka-sub"
+                        class="min-h-[44px] w-full flex items-center justify-between px-4 py-2.5 rounded-xl font-bold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 <?= $resolved_active_nav === 'pustaka' ? 'text-emerald-800 bg-emerald-50' : 'text-gray-700 hover:text-emerald-800 hover:bg-emerald-50/60' ?>">
+                    <span>Pustaka</span>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-150" :class="pustakaOpen ? 'rotate-180' : ''" aria-hidden="true"></i>
+                </button>
+                <div id="mobile-pustaka-sub" x-show="pustakaOpen" x-cloak class="pl-4 mt-1 space-y-1">
+                    <?php foreach ($pustaka_subitems as $sub): ?>
+                    <a href="<?= htmlspecialchars($sub['href'], ENT_QUOTES, 'UTF-8') ?>"
+                       class="mobile-link min-h-[44px] flex items-center gap-2.5 px-4 py-2 rounded-xl font-semibold text-sm text-gray-600 hover:bg-emerald-50 hover:text-emerald-800 transition">
+                        <i class="fa-solid <?= htmlspecialchars($sub['icon'], ENT_QUOTES, 'UTF-8') ?> w-4 text-center text-emerald-700 text-xs" aria-hidden="true"></i>
+                        <span><?= htmlspecialchars($sub['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <a href="/kegiatan" class="<?= $mobile_nav_cls('kegiatan', $resolved_active_nav) ?>">Kegiatan</a>
             <a href="/#donasi" class="<?= $mobile_nav_cls('donasi', $resolved_active_nav) ?>">Donasi</a>
 

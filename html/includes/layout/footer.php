@@ -56,6 +56,9 @@ $use_swiper = !empty($cfg['use_swiper']);
                     <a href="/" class="hover:text-emerald-200 transition py-0.5">Beranda</a>
                     <a href="/kelas" class="hover:text-emerald-200 transition py-0.5">Kelas</a>
                     <a href="/buku" class="hover:text-emerald-200 transition py-0.5">Buku</a>
+                    <a href="/artikel" class="hover:text-emerald-200 transition py-0.5">Artikel</a>
+                    <a href="/unduhan" class="hover:text-emerald-200 transition py-0.5">Unduhan</a>
+                    <a href="/kitab-rujukan" class="hover:text-emerald-200 transition py-0.5">Kitab Rujukan</a>
                     <a href="/kegiatan" class="hover:text-emerald-200 transition py-0.5">Kegiatan</a>
                     <a href="/#donasi" class="hover:text-emerald-200 transition py-0.5">Donasi</a>
                     <a href="/tentang-kami" class="hover:text-emerald-200 transition py-0.5">Profil</a>

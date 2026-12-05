@@ -46,7 +46,7 @@ $layout_config = [
     'keywords'    => $post_keywords,
     'canonical'   => $current_url,
     'og_url'      => $current_url,
-    'active_nav'  => 'buku',
+    'active_nav'  => 'pustaka',
     'body_class'  => 'bg-gray-50 text-gray-800 antialiased w-full flex flex-col min-h-screen',
 ];
 

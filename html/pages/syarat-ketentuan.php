@@ -14,6 +14,7 @@ require_once __DIR__ . '/../includes/header.php';
     .legal-doc ul { list-style: disc; }
     .legal-doc ol { list-style: decimal; }
     .legal-doc li { margin-bottom: 0.35rem; }
+    .legal-doc .table-scroll table { margin: 0; min-width: 520px; }
     .legal-doc table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.25rem; font-size: 0.9rem; }
     .legal-doc th { background: #ecfdf5; color: #065f46; text-align: left; padding: 0.6rem 0.75rem; border: 1px solid #d1fae5; font-weight: 600; }
     .legal-doc td { padding: 0.6rem 0.75rem; border: 1px solid #e5e7eb; color: #374151; vertical-align: top; line-height: 1.6; }
@@ -22,7 +23,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <article class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-10 legal-doc">
-        <p class="text-xs font-semibold tracking-widest text-emerald-600 uppercase" style="margin-bottom:0.25rem;">IQRA Society &mdash; iqrasociety.id</p>
+        <p class="text-xs font-semibold tracking-widest text-emerald-700 uppercase" style="margin-bottom:0.25rem;">IQRA Society &mdash; iqrasociety.id</p>
         <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Syarat &amp; Ketentuan</h1>
         <p class="text-sm text-gray-500" style="margin-bottom:1.5rem;">
             Diterbitkan oleh <strong>Yayasan Granada Madani Peduli</strong>, pengelola IQRA Society<br>

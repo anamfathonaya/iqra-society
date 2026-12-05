@@ -9,8 +9,8 @@ require_once __DIR__ . '/includes/header.php';
 <!-- 1. HERO SECTION WITH STATS OVERLAP -->
 <section id="beranda" class="relative bg-white pt-6 pb-12 overflow-hidden">
     <div class="absolute top-0 right-0 bottom-16 sm:bottom-20 w-full lg:w-3/5 z-0 pointer-events-none">
-        <img src="asset/img/liko.jpg?auto=format&fit=crop&w=1400&q=80" alt="Komunitas Iqra Society" width="1400" height="700" loading="eager" decoding="async" class="w-full h-full object-cover object-center">
-        <div class="absolute inset-0 bg-gradient-to-r from-white via-white/50 to-transparent hidden lg:block"></div>
+        <img src="/asset/img/liko.jpg" alt="Komunitas Iqra Society" width="1672" height="941" loading="eager" fetchpriority="high" decoding="sync" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-white/95 via-white/85 to-white/45 lg:bg-gradient-to-r lg:from-white lg:via-white/65 lg:to-transparent"></div>
         <div class="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-white to-transparent"></div>
         <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
     </div>

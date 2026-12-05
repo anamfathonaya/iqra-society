@@ -68,9 +68,7 @@ $has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../upload
 
             <!-- Brand Logo -->
             <a href="/" class="flex items-center gap-3 shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2" aria-label="Beranda IQRA' Society">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden bg-white">
-                    <img src="/asset/img/logo_kitab.png" alt="Logo IQRA' Society" width="40" height="40" loading="eager">
-                </div>
+                <img src="/asset/img/logo_kitab.png" alt="Logo IQRA' Society" width="38" height="40" loading="eager" class="h-9 w-auto object-contain shrink-0">
                 <div class="flex flex-col font-zilla leading-tight">
                     <span class="text-lg font-bold text-emerald-900 tracking-wide uppercase leading-none">IQRA'</span>
                     <span class="text-base font-semibold text-lime-700 tracking-normal leading-none mt-0.5">Society</span>

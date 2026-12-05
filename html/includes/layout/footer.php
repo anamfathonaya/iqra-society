@@ -17,9 +17,13 @@ $use_swiper = !empty($cfg['use_swiper']);
 
             <div class="lg:col-span-4 pr-0 lg:pr-4">
                 <a href="/" class="inline-flex items-center gap-3 mb-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Beranda IQRA' Society">
-                    <div class="w-9 h-9 rounded-full bg-white border border-white/20 flex items-center justify-center overflow-hidden p-1">
-                        <img src="/asset/img/logo_kitab.png" alt="Logo IQRA' Society" width="36" height="36" loading="lazy" class="w-full h-full object-contain">
-                    </div>
+                    <img src="/asset/img/logo_kitab_white.png"
+                         alt="Logo IQRA' Society"
+                         width="34"
+                         height="36"
+                         loading="lazy"
+                         onerror="this.onerror=null;this.src='/asset/img/logo_kitab.png';this.classList.add('brightness-0','invert');"
+                         class="h-9 w-auto object-contain shrink-0">
                     <div class="flex flex-col font-zilla leading-tight">
                         <span class="text-xl font-bold text-white tracking-wide uppercase leading-none">IQRA'</span>
                         <span class="text-base font-semibold text-lime-400 tracking-normal leading-none mt-0.5">Society</span>

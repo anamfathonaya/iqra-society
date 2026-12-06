@@ -59,6 +59,7 @@ $action_colors = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Log Aktivitas - Iqra' Society</title>
     <link rel="icon" type="image/x-icon" href="../asset/img/favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -72,8 +73,8 @@ $action_colors = [
         <div class="p-6">
             <div class="flex items-center justify-between pb-6 mb-6 border-b border-emerald-900">
                 <div class="flex items-center gap-3 overflow-hidden">
-                    <?php if (!empty($_SESSION['avatar']) && file_exists(__DIR__ . '/../uploads/avatars/' . $_SESSION['avatar'])): ?>
-                        <img src="../uploads/avatars/<?= htmlspecialchars($_SESSION['avatar']) ?>" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-emerald-600 shrink-0">
+                    <?php $__iqra_avatar_src = iqra_avatar_url($_SESSION['avatar'] ?? null, '../uploads/avatars/'); if ($__iqra_avatar_src !== null): ?>
+                        <img src="<?= htmlspecialchars($__iqra_avatar_src, ENT_QUOTES, 'UTF-8') ?>" referrerpolicy="no-referrer" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-emerald-600 shrink-0">
                     <?php else: ?>
                         <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm shrink-0">
                             <?= strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)) ?>

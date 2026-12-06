@@ -96,6 +96,7 @@ if (!in_array($tab, ['tarik', 'riwayat', 'terjual'], true)) $tab = 'tarik';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Keuangan - Panel Pengajar</title>
     <link rel="icon" type="image/x-icon" href="../asset/img/favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>

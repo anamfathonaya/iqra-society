@@ -3,6 +3,7 @@
  * Shared sticky Header & Mobile Drawer untuk halaman publik IQRA' Society.
  * Konsolidasi 6 menu utama: Beranda, Kelas, Pustaka (dropdown ringkas), Kegiatan, Donasi, Tentang (dropdown ringkas).
  */
+require_once __DIR__ . '/../avatar_helper.php';
 $cfg = (isset($layout_config) && is_array($layout_config)) ? $layout_config : [];
 
 $is_logged_in = isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true;
@@ -72,8 +73,8 @@ $tentang_subitems = [
     ['label' => 'Kontak',    'href' => '/#kontak',      'icon' => 'fa-envelope'],
 ];
 
-$session_avatar = basename(trim((string) ($_SESSION['avatar'] ?? '')));
-$has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../uploads/avatars/' . $session_avatar);
+$session_avatar_url = iqra_avatar_url($_SESSION['avatar'] ?? null, '/uploads/avatars/');
+$has_session_avatar = $session_avatar_url !== null;
 ?>
 <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[1100] focus:bg-emerald-800 focus:text-white focus:px-4 focus:py-2.5 focus:rounded-xl focus:text-xs focus:font-bold focus:shadow-lg">
     Langsung ke konten utama
@@ -197,10 +198,11 @@ $has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../upload
                                 aria-label="Menu Akun"
                                 class="flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 transition-transform hover:scale-105">
                             <?php if ($has_session_avatar): ?>
-                                <img src="/uploads/avatars/<?= htmlspecialchars($session_avatar, ENT_QUOTES, 'UTF-8') ?>"
+                                <img src="<?= htmlspecialchars($session_avatar_url, ENT_QUOTES, 'UTF-8') ?>"
                                      alt="Avatar <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
                                      width="40"
                                      height="40"
+                                     referrerpolicy="no-referrer"
                                      class="w-10 h-10 aspect-square rounded-full object-cover object-top border border-emerald-600 shrink-0">
                             <?php else: ?>
                                 <div class="w-10 h-10 rounded-full bg-emerald-100 border border-emerald-600 flex items-center justify-center text-emerald-700 shrink-0">
@@ -316,10 +318,11 @@ $has_session_avatar = $session_avatar !== '' && is_file(__DIR__ . '/../../upload
                 <?php if ($is_logged_in): ?>
                     <div class="flex items-center gap-3 bg-emerald-800 px-4 py-3 rounded-xl mb-3 shrink-0">
                         <?php if ($has_session_avatar): ?>
-                            <img src="/uploads/avatars/<?= htmlspecialchars($session_avatar, ENT_QUOTES, 'UTF-8') ?>"
+                            <img src="<?= htmlspecialchars($session_avatar_url, ENT_QUOTES, 'UTF-8') ?>"
                                  alt="Avatar <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
                                  width="40"
                                  height="40"
+                                 referrerpolicy="no-referrer"
                                  class="w-10 h-10 aspect-square rounded-full object-cover object-top border border-emerald-400 shrink-0">
                         <?php else: ?>
                             <div class="w-10 h-10 rounded-full bg-emerald-700 border border-emerald-400 flex items-center justify-center text-white shrink-0">

@@ -18,11 +18,8 @@ if ($stmt) {
     $stmt->close();
 }
 
-// Path avatar (mengikuti pola includes/header.php)
-$avatar_url = '';
-if (!empty($avatar) && file_exists(__DIR__ . '/../uploads/avatars/' . $avatar)) {
-    $avatar_url = '../uploads/avatars/' . $avatar;
-}
+// Path avatar (mengikuti pola avatar_helper terpadu — mendukung URL Google & file lokal)
+$avatar_url = iqra_avatar_url($avatar, '../uploads/avatars/') ?? '';
 
 /* ============================================================
    DATA DINAMIS DARI DATABASE
@@ -133,7 +130,7 @@ $kegiatan_json = json_encode($kegiatan_list, $json_flags);
 
 /* ---------- helper ---------- */
 function rupiah($n) {
-    return 'Rp ' . number_format((float)$n, 0, ',', '.');
+    return iqra_format_price($n);
 }
 function tgl_id($dt, $with_year = true) {
     if (!$dt) return '-';
@@ -225,7 +222,7 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
                     <div class="relative">
                         <button @click="userMenuOpen = !userMenuOpen" class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm border-2 border-emerald-500 focus:outline-none overflow-hidden">
                             <?php if ($avatar_url): ?>
-                                <img src="<?= htmlspecialchars($avatar_url) ?>" alt="Avatar" class="w-full h-full object-cover">
+                                <img src="<?= htmlspecialchars($avatar_url, ENT_QUOTES, 'UTF-8') ?>" alt="Avatar" referrerpolicy="no-referrer" class="w-full h-full object-cover">
                             <?php else: ?>
                                 <i class="fa-solid fa-user"></i>
                             <?php endif; ?>
@@ -707,7 +704,9 @@ $current_url = $site_url . ($current_path === '' ? '/' : $current_path);
     <!-- Alpine.js: pencarian, filter & pagination (sisi klien) -->
     <script>
         function rupiahID(n) {
-            return 'Rp ' + new Intl.NumberFormat('id-ID').format(parseFloat(n) || 0);
+            const amount = parseFloat(n) || 0;
+            if (amount <= 0) return 'Gratis';
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(amount);
         }
         function kelasApp() {
             return {

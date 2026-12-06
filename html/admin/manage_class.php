@@ -270,7 +270,8 @@ $csrf_token = generate_csrf_token();
                     class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition bg-white text-gray-700">
                 <option value="">Semua Pengajar</option>
                 <?php foreach ($instructors as $instructor): ?>
-                    <option value="<?= $instructor ?>"><?= $instructor ?></option>
+                    <?php $esc_instructor = htmlspecialchars($instructor, ENT_QUOTES, 'UTF-8'); ?>
+                    <option value="<?= $esc_instructor ?>"><?= $esc_instructor ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

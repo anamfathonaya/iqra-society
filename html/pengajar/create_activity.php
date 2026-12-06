@@ -33,7 +33,7 @@ $active_discussions = 0;
 if ($conn->query("SHOW TABLES LIKE 'discussions'")->num_rows > 0) {
     $stmt_disc = $conn->prepare("SELECT COUNT(*) AS total FROM discussions WHERE instructor_id = ? AND status = 'pending'");
     if ($stmt_disc) {
-        $stmt_disc->bind_param("i", $instructor_id);
+        $stmt_disc->bind_param("i", $current_user_id);
         $stmt_disc->execute();
         $res_disc = $stmt_disc->get_result()->fetch_assoc();
         $active_discussions = $res_disc['total'] ?? 0;

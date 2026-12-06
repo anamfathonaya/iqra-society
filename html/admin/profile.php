@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     if ($stmt_up->execute()) {
                         log_activity('UPDATE', 'profil', "Memperbarui profil sendiri", $user_id);
-                        $_SESSION['username'] = $fullname;
+                        $_SESSION['fullname'] = $fullname;
                         $_SESSION['avatar']   = $avatar_filename;
                         $success = "Profil berhasil diperbarui!";
                         

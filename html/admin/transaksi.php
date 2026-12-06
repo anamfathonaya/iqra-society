@@ -157,6 +157,7 @@ $label_st = ['lunas' => 'Lunas', 'belum' => 'Belum Bayar', 'gagal' => 'Gagal'];
                 <h1 class="text-base md:text-lg font-extrabold text-gray-800">Semua Transaksi</h1>
             </div>
             <div class="flex items-center gap-2 md:gap-3">
+                <?php include __DIR__ . '/quick_access_dropdown.php'; ?>
                 <?php include 'notif_dropdown.php'; ?>
             </div>
         </header>

@@ -315,22 +315,7 @@ $posts_data = $stmt_posts->get_result();
                 </div>
 
                 <div class="flex items-center gap-2 md:gap-3">
-                    <div class="relative" x-data="{ linkDropdown: false }">
-                        <button @click="linkDropdown = !linkDropdown" class="relative p-2.5 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition focus:outline-none" title="Tautan Web">
-                            <i class="fa-solid fa-link text-lg"></i>
-                        </button>
-                        <div x-show="linkDropdown" @click.outside="linkDropdown = false" style="display: none;" class="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
-                            <div class="px-4 py-1.5 border-b border-gray-100">
-                                <span class="text-xs font-bold text-gray-800">Akses Cepat Web</span>
-                            </div>
-                            <div class="py-1">
-                                <a href="../index.php" target="_blank" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
-                                    <i class="fa-solid fa-globe w-4 text-center text-gray-400"></i>
-                                    Web Iqra
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                    <?php include __DIR__ . '/quick_access_dropdown.php'; ?>
 
                     <!-- NOTIFIKASI LONCENG -->
                     <?php include __DIR__ . '/notif_dropdown.php'; ?>

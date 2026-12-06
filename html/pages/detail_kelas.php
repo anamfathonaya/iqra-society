@@ -132,10 +132,12 @@ if (!$kelas) {
 
 // ===== Hak akses kelas untuk user yang login =====
 require_once __DIR__ . '/../includes/fulfillment_helper.php';
+require_once __DIR__ . '/../includes/avatar_helper.php';
 $current_user_id = ($is_logged_in && !empty($_SESSION['user_id'])) ? (int)$_SESSION['user_id'] : 0;
+$is_admin_preview = $is_logged_in && iqra_is_admin_role();
 $sudah_terdaftar = $current_user_id ? iqra_kelas_enrolled($conn, $current_user_id, (int)$kelas['id']) : false;
 $adalah_pengajar  = $current_user_id && (int)$kelas['instructor_id'] === $current_user_id;
-$punya_akses = $adalah_pengajar || $sudah_terdaftar
+$punya_akses = $adalah_pengajar || $is_admin_preview || $sudah_terdaftar
     || ($current_user_id && (float)$kelas['price'] > 0 && iqra_user_paid_item($conn, $current_user_id, 'kelas', (int)$kelas['id']));
 
 // Sesi/materi kelas — dirender di panel akses sesuai hak akses user
@@ -372,6 +374,9 @@ require_once __DIR__ . '/../includes/layout/navbar.php';
         <!-- Panel Akses Kelas -->
         <?php if ($punya_akses || !empty($sesi_gratis)): ?>
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8" id="akses-kelas">
+            <?php if ($is_admin_preview && !$adalah_pengajar && !$sudah_terdaftar): ?>
+                <?= iqra_render_admin_preview_banner('Akses Materi Kelas') ?>
+            <?php endif; ?>
             <h2 class="text-sm font-bold text-gray-900 mb-6 flex items-center gap-2">
                 <i class="fa-solid <?= $punya_akses ? 'fa-lock-open' : 'fa-eye' ?> text-emerald-600" aria-hidden="true"></i> <?= $punya_akses ? 'Akses Kelas Anda' : 'Pratinjau Materi' ?>
             </h2>
@@ -455,7 +460,7 @@ require_once __DIR__ . '/../includes/layout/navbar.php';
                 <?php if ($punya_akses): ?>
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-sm text-center">
                     <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
-                    <p class="font-bold mt-1"><?= $adalah_pengajar ? 'Anda pengajar kelas ini' : 'Anda sudah memiliki akses kelas ini' ?></p>
+                    <p class="font-bold mt-1"><?= ($is_admin_preview && !$adalah_pengajar && !$sudah_terdaftar) ? 'Mode Preview Admin (Akses Baca Materi)' : ($adalah_pengajar ? 'Anda pengajar kelas ini' : 'Anda sudah memiliki akses kelas ini') ?></p>
                     <a href="#akses-kelas" class="inline-flex items-center gap-2 mt-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition"><i class="fa-solid fa-play"></i> Lihat Materi Kelas</a>
                 </div>
                 <?php else: ?>

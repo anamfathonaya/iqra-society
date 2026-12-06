@@ -24,7 +24,7 @@ $stmt->close();
 
 if (!$trx) die('Transaksi tidak ditemukan.');
 if ($trx['payment_status'] === 'PAID') {
-    header('Location: /pembelajar/riwayat.php?status=paid');
+    header('Location: /pembelajar/?status=paid');
     exit;
 }
 

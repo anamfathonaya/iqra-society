@@ -229,7 +229,7 @@ $pending_notifications = $pending_count_query ? (int) $pending_count_query->fetc
 
                         <!-- Notifikasi Kegiatan -->
                         <?php if ($pending_activity > 0): ?>
-                        <a href="approve_kegiatan.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
+                        <a href="manage_kegiatan.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
                             <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 text-xs">
                                 <i class="fa-solid fa-calendar-days"></i>
                             </div>
@@ -242,7 +242,7 @@ $pending_notifications = $pending_count_query ? (int) $pending_count_query->fetc
 
                         <!-- Notifikasi Buku -->
                         <?php if ($pending_book > 0): ?>
-                        <a href="approve_buku.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
+                        <a href="manage_buku.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
                             <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 mt-0.5 text-xs">
                                 <i class="fa-solid fa-book"></i>
                             </div>
@@ -255,7 +255,7 @@ $pending_notifications = $pending_count_query ? (int) $pending_count_query->fetc
 
                         <!-- Notifikasi Posting -->
                         <?php if ($pending_post > 0): ?>
-                        <a href="approve_post.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
+                        <a href="manage_post.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
                             <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center shrink-0 mt-0.5 text-xs">
                                 <i class="fa-solid fa-newspaper"></i>
                             </div>

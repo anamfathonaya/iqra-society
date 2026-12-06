@@ -538,7 +538,7 @@ function page_url($page) {
 
                             <div class="divide-y divide-gray-50 max-h-60 overflow-y-auto">
                                 <?php if ($active_discussions > 0): ?>
-                                    <a href="discussions.php" class="flex items-start gap-3 p-3 hover:bg-emerald-50/50 transition">
+                                    <div class="flex items-start gap-3 p-3">
                                         <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 text-xs">
                                             <i class="fa-solid fa-comments"></i>
                                         </div>
@@ -546,7 +546,7 @@ function page_url($page) {
                                             <p class="text-xs font-bold text-gray-800">Diskusi Baru</p>
                                             <p class="text-[10px] text-gray-500 mt-0.5">Ada <strong><?= $active_discussions ?></strong> pertanyaan menunggu tanggapan Anda.</p>
                                         </div>
-                                    </a>
+                                    </div>
                                 <?php else: ?>
                                     <div class="p-4 text-center text-xs text-gray-400">
                                         <i class="fa-regular fa-circle-check text-emerald-500 text-base mb-1 block"></i>
@@ -917,14 +917,16 @@ function page_url($page) {
                             <p class="text-[10px] text-gray-400 mt-1">
                                 Saat edit, kosongkan file jika ingin mempertahankan gambar lama.
                             </p>
-                            <div x-show="currentImage" class="mt-2">
-                                <img
-                                    :src="'../uploads/kegiatan/' + currentImage"
-                                    alt="Gambar saat ini"
-                                    class="w-full max-h-28 object-cover rounded-lg border border-gray-200"
-                                    @error="$el.style.display='none'"
-                                >
-                            </div>
+                            <template x-if="currentImage">
+                                <div class="mt-2">
+                                    <img
+                                        :src="'../uploads/kegiatan/' + currentImage"
+                                        alt="Gambar saat ini"
+                                        class="w-full max-h-28 object-cover rounded-lg border border-gray-200"
+                                        @error="$el.style.display='none'"
+                                    >
+                                </div>
+                            </template>
                         </div>
                     <?php else: ?>
                         <div class="sm:col-span-2">

@@ -283,65 +283,65 @@ $pending_notifications = $pending_count_query ? (int) $pending_count_query->fetc
             <!-- Dashboard Body -->
             <main class="p-4 sm:p-6 space-y-6">
                 <!-- ================= KARTU STATISTIK ================= -->
-                <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                     
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Total Pengajar</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $total_pengajar ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Total Pengajar</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $total_pengajar ?></h3>
                         </div>
                     </div>
 
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-teal-50 text-teal-700 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-teal-50 text-teal-700 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-user-graduate"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Total Pembelajar</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $total_pembelajar ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Total Pembelajar</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $total_pembelajar ?></h3>
                         </div>
                     </div>
 
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-graduation-cap"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Pending Kelas</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $pending_classes ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Pending Kelas</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $pending_classes ?></h3>
                         </div>
                     </div>
 
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-calendar-days"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Pending Kegiatan</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $pending_activity ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Pending Kegiatan</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $pending_activity ?></h3>
                         </div>
                     </div>
 
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-book"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Pending Buku</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $pending_book ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Pending Buku</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $pending_book ?></h3>
                         </div>
                     </div>
 
-                    <div class="min-w-0 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 bg-pink-50 text-pink-600 rounded-xl flex items-center justify-center text-lg shrink-0">
+                    <div class="min-w-0 bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-pink-50 text-pink-600 rounded-xl flex items-center justify-center text-sm sm:text-lg shrink-0">
                             <i class="fa-solid fa-newspaper"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[11px] text-gray-500 font-bold truncate">Pending Posting</p>
-                            <h3 class="text-lg font-extrabold text-gray-900"><?= $pending_post ?></h3>
+                            <p class="text-[11px] leading-tight text-gray-500 font-bold">Pending Posting</p>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900"><?= $pending_post ?></h3>
                         </div>
                     </div>
                 </div>
